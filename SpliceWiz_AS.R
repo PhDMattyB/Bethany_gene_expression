@@ -228,6 +228,13 @@ as_eco18 %>%
   group_by(EventType) %>% 
   summarize(n = n())
 
+as_eco18 %>% 
+  dplyr::select(EventType, 
+                EventRegion, 
+                Regulated) %>% 
+  arrange(EventType) %>% 
+  filter(Regulated == 'Down-Regulated')
+
 as_eco12$EventName == as_eco18$EventName
 
 Brain_AS_eco12_volplot = ggplot(data = as_eco12_full, 
@@ -352,7 +359,25 @@ intersect(as_geo_plast$EventName,
 ## 25 overlap between all 3 plastic ecotypes
 ## 16 exon skipping
 
+as_geo_plast_up = as_geo_plast %>% filter(Regulated == 'Up-Regulated')
+as_amb_plast_up = as_amb_plast %>% filter(Regulated == 'Up-Regulated')
+as_hyb_plast_up = as_hyb_plast %>% filter(Regulated == 'Up-Regulated')
 
+intersect(as_amb_plast_up$EventName, 
+          as_geo_plast_up$EventName)
+## 27 overlapp betweenv amb and geo
+intersect(as_amb_plast_up$EventName, 
+          as_hyb_plast_up$EventName)
+## 28 overlapp between amb and hyb
+
+intersect(as_geo_plast_up$EventName, 
+          as_hyb_plast_up$EventName)
+## 50 overlapp between geo and hyb
+
+intersect(as_geo_plast_up$EventName, 
+          as_hyb_plast_up$EventName) %>% 
+  intersect(., 
+            as_amb_plast_up$EventName)
 
 Brain_AS_amb_plast_volplot = ggplot(data = as_amb_plast_full, 
                                 aes(x = logFC, 
