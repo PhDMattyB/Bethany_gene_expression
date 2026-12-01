@@ -1,5 +1,5 @@
 setwd('~/Parsons_Postdoc/SKR_Hybrid_Gene_expression/topGO_data/')
-
+setwd('~/Parsons_Postdoc/SKR_Hybrid_Gene_expression')
 library(tidyverse)
 library(topGO)
 
@@ -8,7 +8,7 @@ topDiffGenes <- function(allScore) {
 }
 
 
-stick_GO_df = read_tsv('GCF_964276395.1-RS_2025_12_gene_ontology.gaf')
+stick_GO_df = read_tsv('~/Parsons_Postdoc/SKR_Hybrid_Gene_expression/GCF_964276395.1-RS_2025_12_gene_ontology.gaf')
 
 
 # TopGO - AMB GEO DIVERGENCE ----------------------------------------------
@@ -1376,19 +1376,27 @@ trans_12_pure_hyb_GO_BP = trans_12_pure_hyb_GO_BP %>%
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05)
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'BP')
 
 trans_12_pure_hyb_GO_MF = trans_12_pure_hyb_GO_MF %>% 
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05) 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'MF')
 
 trans_12_pure_hyb_GO_CC = trans_12_pure_hyb_GO_CC %>% 
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05)
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'CC')
+
+bind_rows(trans_12_pure_hyb_GO_BP, 
+          trans_12_pure_hyb_GO_MF, 
+          trans_12_pure_hyb_GO_CC) %>% 
+  write_tsv('TopGO_DEG_trans_12_pure_hyb_results.csv')
 
 trans_12_pure_hyb_BP_GO_genes = genesInTerm(
   trans_12_pure_hyb_GOdata_BP,
@@ -1502,19 +1510,28 @@ trans_18_pure_hyb_GO_BP = trans_18_pure_hyb_GO_BP %>%
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05)
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'BP')
 
 trans_18_pure_hyb_GO_MF = trans_18_pure_hyb_GO_MF %>% 
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05) 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'MF')
 
 trans_18_pure_hyb_GO_CC = trans_18_pure_hyb_GO_CC %>% 
   as_tibble() %>% 
   # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
   #         FDR = p.adjust(pvalue, method = "BH")) %>% 
-  filter(weight01Fisher <= 0.05)
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(process = 'CC')
+
+bind_rows(trans_18_pure_hyb_GO_BP, 
+          trans_18_pure_hyb_GO_MF, 
+          trans_18_pure_hyb_GO_CC) %>% 
+  write_csv('TopGO_DEG_trans_18_pure_hyb_results.csv')
+
 
 trans_18_pure_hyb_BP_GO_genes = genesInTerm(
   trans_18_pure_hyb_GOdata_BP,
@@ -3279,4 +3296,278 @@ overlap_upreg_genes_18_CC_GO_genes_sig <- lapply(
   overlap_upreg_genes_18_CC_GO_genes,
   function(genes) dplyr::intersect(genes, overlap_upreg_genes_18_genes$Gene))
 
+
+
+
+
+# AS trans 12 -------------------------------------------------------------
+
+as_brain_trans_genes_12 = read_tsv("AS_Brain_Pure_Hyb_Trans_12.txt", 
+                                 col_names = 'Gene') %>% 
+  unique()
+
+as_brain_trans_genes_12_genelist = as_brain_trans_genes_12$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_brain_trans_genes_12_genelist] <- 1
+as_brain_trans_genes_12_genelist <- as.factor(all_genelist)
+
+as_brain_trans_genes_12_GOdata_BP <- new("topGOdata",
+                                        ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                        allGenes = as_brain_trans_genes_12_genelist,          # Named vector of genes
+                                        geneSelectionFun = topDiffGenes,
+                                        nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                        annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                        gene2GO = geneID2GO)
+
+as_brain_trans_genes_12_GOdata_MF <- new("topGOdata",
+                                        ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                        allGenes = as_brain_trans_genes_12_genelist,          # Named vector of genes
+                                        geneSelectionFun = topDiffGenes,
+                                        nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                        annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                        gene2GO = geneID2GO)
+
+as_brain_trans_genes_12_GOdata_CC <- new("topGOdata",
+                                        ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                        allGenes = as_brain_trans_genes_12_genelist,          # Named vector of genes
+                                        geneSelectionFun = topDiffGenes,
+                                        nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                        annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                        gene2GO = geneID2GO)
+
+as_brain_trans_genes_12_resultFisher_BP <- runTest(
+  as_brain_trans_genes_12_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_12_resultFisher_MF <- runTest(
+  as_brain_trans_genes_12_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_12_resultFisher_CC <- runTest(
+  as_brain_trans_genes_12_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_12_GO_BP <- GenTable(
+  as_brain_trans_genes_12_GOdata_BP,
+  weight01Fisher = as_brain_trans_genes_12_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_12_resultFisher_BP)))
+
+# Molecular Function
+as_brain_trans_genes_12_GO_MF <- GenTable(
+  as_brain_trans_genes_12_GOdata_MF,
+  weight01Fisher = as_brain_trans_genes_12_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_12_resultFisher_MF)))
+
+# Cellular Component
+as_brain_trans_genes_12_GO_CC <- GenTable(
+  as_brain_trans_genes_12_GOdata_CC,
+  weight01Fisher = as_brain_trans_genes_12_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_12_resultFisher_CC)))
+
+
+as_brain_trans_genes_12_GO_BP = as_brain_trans_genes_12_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_brain_trans_genes_12_GO_MF = as_brain_trans_genes_12_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_brain_trans_genes_12_GO_CC = as_brain_trans_genes_12_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_brain_trans_genes_12_GO_BP, 
+          as_brain_trans_genes_12_GO_MF, 
+          as_brain_trans_genes_12_GO_CC) %>% 
+  write_csv('as_brain_trans_genes_12_TopGO.csv')
+
+
+as_brain_trans_genes_12_BP_GO_genes = genesInTerm(
+  as_brain_trans_genes_12_GOdata_BP,
+  as_brain_trans_genes_12_GO_BP$GO.ID
+)
+
+as_brain_trans_genes_12_BP_GO_genes_sig <- lapply(
+  as_brain_trans_genes_12_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_12$Gene))
+
+
+as_brain_trans_genes_12_MF_GO_genes = genesInTerm(
+  as_brain_trans_genes_12_GOdata_MF,
+  as_brain_trans_genes_12_GO_MF$GO.ID
+)
+
+as_brain_trans_genes_12_MF_GO_genes_sig <- lapply(
+  as_brain_trans_genes_12_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_12$Gene))
+
+
+as_brain_trans_genes_12_CC_GO_genes = genesInTerm(
+  as_brain_trans_genes_12_GOdata_CC,
+  as_brain_trans_genes_12_GO_CC$GO.ID
+)
+
+as_brain_trans_genes_12_CC_GO_genes_sig <- lapply(
+  as_brain_trans_genes_12_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_12$Gene))
+
+
+# AS trans 18  -------------------------------------------------------------
+
+as_brain_trans_genes_18 = read_tsv("AS_Brain_Pure_Hyb_Trans_18.txt", 
+                                   col_names = 'Gene') %>% 
+  unique()
+
+as_brain_trans_genes_18_genelist = as_brain_trans_genes_18$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_brain_trans_genes_18_genelist] <- 1
+as_brain_trans_genes_18_genelist <- as.factor(all_genelist)
+
+as_brain_trans_genes_18_GOdata_BP <- new("topGOdata",
+                                         ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_brain_trans_genes_18_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_brain_trans_genes_18_GOdata_MF <- new("topGOdata",
+                                         ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_brain_trans_genes_18_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_brain_trans_genes_18_GOdata_CC <- new("topGOdata",
+                                         ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_brain_trans_genes_18_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_brain_trans_genes_18_resultFisher_BP <- runTest(
+  as_brain_trans_genes_18_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_18_resultFisher_MF <- runTest(
+  as_brain_trans_genes_18_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_18_resultFisher_CC <- runTest(
+  as_brain_trans_genes_18_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_brain_trans_genes_18_GO_BP <- GenTable(
+  as_brain_trans_genes_18_GOdata_BP,
+  weight01Fisher = as_brain_trans_genes_18_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_18_resultFisher_BP)))
+
+# Molecular Function
+as_brain_trans_genes_18_GO_MF <- GenTable(
+  as_brain_trans_genes_18_GOdata_MF,
+  weight01Fisher = as_brain_trans_genes_18_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_18_resultFisher_MF)))
+
+# Cellular Component
+as_brain_trans_genes_18_GO_CC <- GenTable(
+  as_brain_trans_genes_18_GOdata_CC,
+  weight01Fisher = as_brain_trans_genes_18_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_brain_trans_genes_18_resultFisher_CC)))
+
+
+as_brain_trans_genes_18_GO_BP = as_brain_trans_genes_18_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_brain_trans_genes_18_GO_MF = as_brain_trans_genes_18_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_brain_trans_genes_18_GO_CC = as_brain_trans_genes_18_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_brain_trans_genes_18_GO_BP, 
+          as_brain_trans_genes_18_GO_MF, 
+          as_brain_trans_genes_18_GO_CC) %>% 
+  write_csv('as_brain_trans_genes_18_TopGO.csv')
+
+
+as_brain_trans_genes_18_BP_GO_genes = genesInTerm(
+  as_brain_trans_genes_18_GOdata_BP,
+  as_brain_trans_genes_18_GO_BP$GO.ID
+)
+
+as_brain_trans_genes_18_BP_GO_genes_sig <- lapply(
+  as_brain_trans_genes_18_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_18$Gene))
+
+
+as_brain_trans_genes_18_MF_GO_genes = genesInTerm(
+  as_brain_trans_genes_18_GOdata_MF,
+  as_brain_trans_genes_18_GO_MF$GO.ID
+)
+
+as_brain_trans_genes_18_MF_GO_genes_sig <- lapply(
+  as_brain_trans_genes_18_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_18$Gene))
+
+
+as_brain_trans_genes_18_CC_GO_genes = genesInTerm(
+  as_brain_trans_genes_18_GOdata_CC,
+  as_brain_trans_genes_18_GO_CC$GO.ID
+)
+
+as_brain_trans_genes_18_CC_GO_genes_sig <- lapply(
+  as_brain_trans_genes_18_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_brain_trans_genes_18$Gene))
 

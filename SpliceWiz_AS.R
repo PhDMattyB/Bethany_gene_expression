@@ -363,6 +363,24 @@ as_geo_plast_up = as_geo_plast %>% filter(Regulated == 'Up-Regulated')
 as_amb_plast_up = as_amb_plast %>% filter(Regulated == 'Up-Regulated')
 as_hyb_plast_up = as_hyb_plast %>% filter(Regulated == 'Up-Regulated')
 
+as_geo_plast_down = as_geo_plast %>% filter(Regulated == 'Down-Regulated')
+as_amb_plast_down = as_amb_plast %>% filter(Regulated == 'Down-Regulated')
+as_hyb_plast_down = as_hyb_plast %>% filter(Regulated == 'Down-Regulated')
+
+inner_join(as_geo_plast_down, 
+           as_hyb_plast_down, 
+           by = c('EventName', 
+                  'EventType', 
+                  'EventRegion')) %>%
+  inner_join(., 
+             as_amb_plast_down, 
+             by = c('EventName', 
+                    'EventType', 
+                    'EventRegion')) %>% 
+  group_by(EventType) %>% 
+  summarize(n = n())
+
+
 intersect(as_amb_plast_up$EventName, 
           as_geo_plast_up$EventName)
 ## 27 overlapp betweenv amb and geo
@@ -530,7 +548,43 @@ as_div_geo_hyb_18 = read_csv('Brain_Div_geo_hyb_18_AS.csv') %>%
   mutate(Div_pattern = 'Geo_hyb_18')
 
 
-intersect(as_div_amb_hyb_12$EventName, 
+as_div_amb_hyb_12 %>% 
+  inner_join(.,
+             as_div_amb_hyb_18,
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>%
+  filter(Regulated == 'Up-Regulated') %>% 
+  group_by(EventType) %>% 
+  summarize(n = n())
+
+
+as_div_amb_hyb_12 %>% 
+  inner_join(., 
+             as_div_geo_hyb_12, 
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>% 
+  inner_join(.,
+             as_div_amb_hyb_18,
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>%
+  inner_join(.,
+             as_div_geo_hyb_18,
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>% 
+  filter(Regulated == 'Down-Regulated') %>% 
+  group_by(EventType) %>% 
+  summarize(n = n())
+
+
+  intersect(as_div_amb_hyb_12$EventName, 
           as_div_geo_hyb_12$EventName)
 ## 260 overlapp between amb and geo
 intersect(as_div_amb_hyb_18$EventName, 
@@ -762,8 +816,8 @@ transgressive2_12 = exp_pattern_12 %>%
   filter(am_hyb_12 < -0.32 & geo_hyb_12 < -0.32) %>% 
   mutate(exp_pattern = 'Transgressive')
 
-# bind_rows(transgressive1_12,
-#           transgressive2_12) %>%
+bind_rows(transgressive1_12,
+          transgressive2_12)
 #   write_csv('Brain_AS_Transgressive_expression_12degrees.csv')
 
 exp_pattern_12_graph = bind_rows(dom_amb1_12, 
@@ -1262,7 +1316,7 @@ Liver_as_eco18 = read_csv('Liver_Eco18_div_geo_amb_AS.csv') %>%
 
 
 
-# Brain AS plasticity -----------------------------------------------------
+# Liver AS plasticity -----------------------------------------------------
 Liver_as_amb_plast_full = read_csv('Liver_plast_amb_AS.csv')
 Liver_as_amb_plast = read_csv('Liver_plast_amb_AS.csv') %>% 
   filter(FDR < 0.05)%>% 
@@ -1284,6 +1338,27 @@ Liver_as_hyb_plast = read_csv("Liver_plast_hyb_AS.csv") %>%
     logFC < 0 ~ 'Down-Regulated',
     logFC > 0 ~ 'Up-Regulated', 
     logFC == 0 ~ 'Neutral')) 
+
+as_geo_plast_up = Liver_as_geo_plast %>% filter(Regulated == 'Up-Regulated')
+as_amb_plast_up = Liver_as_amb_plast %>% filter(Regulated == 'Up-Regulated')
+as_hyb_plast_up = Liver_as_hyb_plast %>% filter(Regulated == 'Up-Regulated')
+
+as_geo_plast_down = Liver_as_geo_plast %>% filter(Regulated == 'Down-Regulated')
+as_amb_plast_down = Liver_as_amb_plast %>% filter(Regulated == 'Down-Regulated')
+as_hyb_plast_down = Liver_as_hyb_plast %>% filter(Regulated == 'Down-Regulated')
+
+inner_join(as_geo_plast_up, 
+           as_hyb_plast_up, 
+           by = c('EventName', 
+                  'EventType', 
+                  'EventRegion')) %>%
+  inner_join(.,
+             as_amb_plast_up,
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion')) %>%
+  group_by(EventType) %>% 
+  summarize(n = n())
 
 intersect(Liver_as_amb_plast$EventName, 
           Liver_as_geo_plast$EventName)
@@ -1441,6 +1516,47 @@ Liver_as_div_geo_hyb_18 = read_csv('Liver_Div_geo_hyb_18_AS.csv') %>%
     logFC == 0 ~ 'Neutral')) %>% 
   mutate(Div_pattern = 'Geo_hyb_18')
 
+
+Liver_as_div_amb_hyb_18 %>% 
+  filter(Regulated == 'Down-Regulated')
+
+Liver_as_div_amb_hyb_12 %>% 
+  inner_join(.,
+             Liver_as_div_geo_hyb_18,
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>%
+  # filter(Regulated == 'Up-Regulated') %>% 
+  group_by(EventType) %>% 
+  summarize(n = n())
+
+
+Liver_as_div_amb_hyb_18 %>% 
+  inner_join(., 
+             Liver_as_div_geo_hyb_18, 
+             by = c('EventName',
+                    'EventType',
+                    'EventRegion',
+                    'Regulated')) %>%
+  filter(Regulated == 'Down-Regulated') %>% 
+  group_by(EventType) %>% 
+  summarize(n = n())
+  # inner_join(.,
+  #            as_div_amb_hyb_18,
+  #            by = c('EventName',
+  #                   'EventType',
+  #                   'EventRegion',
+  #                   'Regulated')) %>%
+  # inner_join(.,
+  #            as_div_geo_hyb_18,
+  #            by = c('EventName',
+  #                   'EventType',
+  #                   'EventRegion',
+  #                   'Regulated')) %>% 
+  # filter(Regulated == 'Down-Regulated') %>% 
+  # group_by(EventType) %>% 
+  # summarize(n = n())
 
 intersect(Liver_as_div_amb_hyb_12$EventName, 
           Liver_as_div_geo_hyb_12$EventName)
