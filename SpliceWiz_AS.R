@@ -549,6 +549,26 @@ as_div_geo_hyb_18 = read_csv('Brain_Div_geo_hyb_18_AS.csv') %>%
 
 
 as_div_amb_hyb_12 %>% 
+  filter(EventType == 'IR') %>% 
+  group_by(flags) %>% 
+  summarize(n = n())
+
+as_div_amb_hyb_18 %>% 
+  filter(EventType == 'IR') %>% 
+  group_by(flags) %>% 
+  summarize(n = n())
+
+as_div_geo_hyb_12 %>% 
+  filter(EventType == 'IR') %>% 
+  group_by(flags) %>% 
+  summarize(n = n())
+
+as_div_geo_hyb_18 %>% 
+  filter(EventType == 'IR') %>% 
+  group_by(flags) %>% 
+  summarize(n = n())
+
+as_div_amb_hyb_12 %>% 
   inner_join(.,
              as_div_amb_hyb_18,
              by = c('EventName',
@@ -763,6 +783,8 @@ exp_pattern_12 = div_hyb_12_common_genes %>%
   dplyr::select(EventName,
                 EventType, 
                 EventRegion, 
+                flags.x, 
+                flags.y,
                 AvgPSI_SKRC_12, 
                 AvgPSI_SKRHYB_12.x, 
                 AvgPSI_SKRW_12, 
@@ -830,6 +852,39 @@ exp_pattern_12_graph = bind_rows(dom_amb1_12,
                                  transgressive2_12, 
                                  Nothing_12)
 
+
+exp_pattern_12_graph %>% 
+  filter(exp_pattern == 'Transgressive', 
+         EventType == 'IR') %>% 
+  group_by(flags.x) %>% 
+  summarise(n = n())
+
+exp_pattern_12_graph %>% 
+  filter(exp_pattern == 'Transgressive', 
+         EventType == 'IR', 
+         flags.x == 'Inc-NMD') %>% 
+  # write_tsv('AS_Transgressive_12_IR_NMD_sites.txt')
+  separate(col = EventName, 
+           into = c('Gene', 
+                    'IR_info', 
+                    'Probs_trash'), 
+           sep = '/') %>% 
+  dplyr::select(Gene) %>% 
+  write_tsv('AS_Transgressive_12_IR_NMD_Genes.txt')
+
+exp_pattern_12_graph %>% 
+  filter(exp_pattern == 'Transgressive', 
+         EventType == 'IR') %>%
+  filter(is.na(flags.x)) %>% 
+  # write_tsv('AS_Transgressive_12_IR_Putative_New_Proteins_sites.txt')
+  separate(col = EventName, 
+           into = c('Gene', 
+                    'IR_info', 
+                    'Probs_trash'), 
+           sep = '/') %>% 
+  dplyr::select(Gene) %>% 
+  write_tsv('AS_Transgressive_12_IR_Novel_Protein_Genes.txt')
+  
 # inheritance_pal = c('#ff9e00',
 #                     '#669bbc',
 #                     '#c1121f', 
@@ -888,6 +943,8 @@ exp_pattern_18 = div_hyb_18_common_genes %>%
   dplyr::select(EventName,
                 EventType, 
                 EventRegion, 
+                flags.x, 
+                flags.y,
                 AvgPSI_SKRC_18, 
                 AvgPSI_SKRHYB_18.x, 
                 AvgPSI_SKRW_18, 
@@ -954,6 +1011,33 @@ exp_pattern_18_graph = bind_rows(dom_amb1_18,
                                  transgressive1_18, 
                                  transgressive2_18, 
                                  Nothing_18)
+
+
+exp_pattern_18_graph %>% 
+  filter(exp_pattern == 'Transgressive', 
+         EventType == 'IR', 
+         flags.x == 'Inc-NMD') %>% 
+  # write_tsv('AS_Transgressive_18_IR_NMD_sites.txt')
+  separate(col = EventName, 
+           into = c('Gene', 
+                    'IR_info', 
+                    'Probs_trash'), 
+           sep = '/') %>% 
+  dplyr::select(Gene) %>% 
+  write_tsv('AS_Transgressive_18_IR_NMD_Genes.txt')
+
+exp_pattern_18_graph %>% 
+  filter(exp_pattern == 'Transgressive', 
+         EventType == 'IR') %>%
+  filter(is.na(flags.x)) %>% 
+  # write_tsv('AS_Transgressive_18_IR_Putative_New_Proteins_sites.txt')
+  separate(col = EventName, 
+           into = c('Gene', 
+                    'IR_info', 
+                    'Probs_trash'), 
+           sep = '/') %>% 
+  dplyr::select(Gene) %>% 
+  write_tsv('AS_Transgressive_18_IR_Novel_Protein_Genes.txt')
 
 # inheritance_pal = c('#ff9e00',
 #                     '#669bbc',

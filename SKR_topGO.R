@@ -1296,7 +1296,7 @@ div_geo_hyb_18_CC_GO_genes_sig <- lapply(
 
 # Trans 12 pure vs hyb ----------------------------------------------------
 
-trans_12_pure_hyb_genes = read_tsv("Trans_18_Pure_vs_hyb_genelist.txt") %>% 
+trans_12_pure_hyb_genes = read_tsv("Trans_12_Pure_vs_hyb_genelist.txt") %>% 
   dplyr::rename(Gene = gene_name)
 
 trans_12_pure_hyb_genelist = trans_12_pure_hyb_genes$Gene
@@ -1396,7 +1396,7 @@ trans_12_pure_hyb_GO_CC = trans_12_pure_hyb_GO_CC %>%
 bind_rows(trans_12_pure_hyb_GO_BP, 
           trans_12_pure_hyb_GO_MF, 
           trans_12_pure_hyb_GO_CC) %>% 
-  write_tsv('TopGO_DEG_trans_12_pure_hyb_results.csv')
+  write_csv('TopGO_DEG_trans_12_pure_hyb_results.csv')
 
 trans_12_pure_hyb_BP_GO_genes = genesInTerm(
   trans_12_pure_hyb_GOdata_BP,
@@ -3570,4 +3570,553 @@ as_brain_trans_genes_18_CC_GO_genes = genesInTerm(
 as_brain_trans_genes_18_CC_GO_genes_sig <- lapply(
   as_brain_trans_genes_18_CC_GO_genes,
   function(genes) dplyr::intersect(genes, as_brain_trans_genes_18$Gene))
+
+
+# AS Transgressive 12 NMD -------------------------------------------------
+
+as_Trans_IR_NMD_12 = read_tsv("AS_Transgressive_12_IR_NMD_Genes.txt", 
+                                   col_names = 'Gene') %>% 
+  unique()
+
+as_Trans_IR_NMD_12_genelist = as_Trans_IR_NMD_12$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_Trans_IR_NMD_12_genelist] <- 1
+as_Trans_IR_NMD_12_genelist <- as.factor(all_genelist)
+
+as_Trans_IR_NMD_12_GOdata_BP <- new("topGOdata",
+                                         ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_Trans_IR_NMD_12_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_12_GOdata_MF <- new("topGOdata",
+                                         ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_Trans_IR_NMD_12_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_12_GOdata_CC <- new("topGOdata",
+                                         ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                         allGenes = as_Trans_IR_NMD_12_genelist,          # Named vector of genes
+                                         geneSelectionFun = topDiffGenes,
+                                         nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                         annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                         gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_12_resultFisher_BP <- runTest(
+  as_Trans_IR_NMD_12_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_12_resultFisher_MF <- runTest(
+  as_Trans_IR_NMD_12_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_12_resultFisher_CC <- runTest(
+  as_Trans_IR_NMD_12_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_12_GO_BP <- GenTable(
+  as_Trans_IR_NMD_12_GOdata_BP,
+  weight01Fisher = as_Trans_IR_NMD_12_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_12_resultFisher_BP)))
+
+# Molecular Function
+as_Trans_IR_NMD_12_GO_MF <- GenTable(
+  as_Trans_IR_NMD_12_GOdata_MF,
+  weight01Fisher = as_Trans_IR_NMD_12_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_12_resultFisher_MF)))
+
+# Cellular Component
+as_Trans_IR_NMD_12_GO_CC <- GenTable(
+  as_Trans_IR_NMD_12_GOdata_CC,
+  weight01Fisher = as_Trans_IR_NMD_12_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_12_resultFisher_CC)))
+
+
+as_Trans_IR_NMD_12_GO_BP = as_Trans_IR_NMD_12_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_Trans_IR_NMD_12_GO_MF = as_Trans_IR_NMD_12_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_Trans_IR_NMD_12_GO_CC = as_Trans_IR_NMD_12_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_Trans_IR_NMD_12_GO_BP, 
+          as_Trans_IR_NMD_12_GO_MF, 
+          as_Trans_IR_NMD_12_GO_CC) %>% 
+  write_csv('as_Trans_IR_NMD_12_TopGO.csv')
+
+
+as_Trans_IR_NMD_12_BP_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_12_GOdata_BP,
+  as_Trans_IR_NMD_12_GO_BP$GO.ID
+)
+
+as_Trans_IR_NMD_12_BP_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_12_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+as_Trans_IR_NMD_12_MF_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_12_GOdata_MF,
+  as_Trans_IR_NMD_12_GO_MF$GO.ID
+)
+
+as_Trans_IR_NMD_12_MF_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_12_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+as_Trans_IR_NMD_12_CC_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_12_GOdata_CC,
+  as_Trans_IR_NMD_12_GO_CC$GO.ID
+)
+
+as_Trans_IR_NMD_12_CC_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_12_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+
+# AS Trans 12 non-NMD -----------------------------------------------------
+
+as_Trans_IR_nonNMD_12 = read_tsv("AS_Transgressive_12_IR_Novel_Protein_Genes.txt") %>% 
+  unique()
+
+as_Trans_IR_nonNMD_12_genelist = as_Trans_IR_nonNMD_12$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_Trans_IR_nonNMD_12_genelist] <- 1
+as_Trans_IR_nonNMD_12_genelist <- as.factor(all_genelist)
+
+as_Trans_IR_nonNMD_12_GOdata_BP <- new("topGOdata",
+                                    ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_12_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_12_GOdata_MF <- new("topGOdata",
+                                    ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_12_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_12_GOdata_CC <- new("topGOdata",
+                                    ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_12_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_12_resultFisher_BP <- runTest(
+  as_Trans_IR_nonNMD_12_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_12_resultFisher_MF <- runTest(
+  as_Trans_IR_nonNMD_12_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_12_resultFisher_CC <- runTest(
+  as_Trans_IR_nonNMD_12_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_12_GO_BP <- GenTable(
+  as_Trans_IR_nonNMD_12_GOdata_BP,
+  weight01Fisher = as_Trans_IR_nonNMD_12_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_12_resultFisher_BP)))
+
+# Molecular Function
+as_Trans_IR_nonNMD_12_GO_MF <- GenTable(
+  as_Trans_IR_nonNMD_12_GOdata_MF,
+  weight01Fisher = as_Trans_IR_nonNMD_12_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_12_resultFisher_MF)))
+
+# Cellular Component
+as_Trans_IR_nonNMD_12_GO_CC <- GenTable(
+  as_Trans_IR_nonNMD_12_GOdata_CC,
+  weight01Fisher = as_Trans_IR_nonNMD_12_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_12_resultFisher_CC)))
+
+
+as_Trans_IR_nonNMD_12_GO_BP = as_Trans_IR_nonNMD_12_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_Trans_IR_nonNMD_12_GO_MF = as_Trans_IR_nonNMD_12_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_Trans_IR_nonNMD_12_GO_CC = as_Trans_IR_nonNMD_12_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_Trans_IR_nonNMD_12_GO_BP, 
+          as_Trans_IR_nonNMD_12_GO_MF, 
+          as_Trans_IR_nonNMD_12_GO_CC) %>% 
+  write_csv('as_Trans_IR_nonNMD_12_TopGO.csv')
+
+
+as_Trans_IR_nonNMD_12_BP_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_12_GOdata_BP,
+  as_Trans_IR_nonNMD_12_GO_BP$GO.ID
+)
+
+as_Trans_IR_nonNMD_12_BP_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_12_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
+
+
+as_Trans_IR_nonNMD_12_MF_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_12_GOdata_MF,
+  as_Trans_IR_nonNMD_12_GO_MF$GO.ID
+)
+
+as_Trans_IR_nonNMD_12_MF_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_12_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
+
+
+as_Trans_IR_nonNMD_12_CC_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_12_GOdata_CC,
+  as_Trans_IR_nonNMD_12_GO_CC$GO.ID
+)
+
+as_Trans_IR_nonNMD_12_CC_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_12_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
+
+
+
+# AS Trans 18 NMD ---------------------------------------------------------
+
+
+
+as_Trans_IR_NMD_18 = read_tsv("AS_Transgressive_18_IR_NMD_Genes.txt", 
+                              col_names = 'Gene') %>% 
+  unique()
+
+as_Trans_IR_NMD_18_genelist = as_Trans_IR_NMD_18$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_Trans_IR_NMD_18_genelist] <- 1
+as_Trans_IR_NMD_18_genelist <- as.factor(all_genelist)
+
+as_Trans_IR_NMD_18_GOdata_BP <- new("topGOdata",
+                                    ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_NMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_18_GOdata_MF <- new("topGOdata",
+                                    ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_NMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_18_GOdata_CC <- new("topGOdata",
+                                    ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_NMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_NMD_18_resultFisher_BP <- runTest(
+  as_Trans_IR_NMD_18_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_18_resultFisher_MF <- runTest(
+  as_Trans_IR_NMD_18_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_18_resultFisher_CC <- runTest(
+  as_Trans_IR_NMD_18_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_NMD_18_GO_BP <- GenTable(
+  as_Trans_IR_NMD_18_GOdata_BP,
+  weight01Fisher = as_Trans_IR_NMD_18_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_18_resultFisher_BP)))
+
+# Molecular Function
+as_Trans_IR_NMD_18_GO_MF <- GenTable(
+  as_Trans_IR_NMD_18_GOdata_MF,
+  weight01Fisher = as_Trans_IR_NMD_18_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_18_resultFisher_MF)))
+
+# Cellular Component
+as_Trans_IR_NMD_18_GO_CC <- GenTable(
+  as_Trans_IR_NMD_18_GOdata_CC,
+  weight01Fisher = as_Trans_IR_NMD_18_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_NMD_18_resultFisher_CC)))
+
+
+as_Trans_IR_NMD_18_GO_BP = as_Trans_IR_NMD_18_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_Trans_IR_NMD_18_GO_MF = as_Trans_IR_NMD_18_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_Trans_IR_NMD_18_GO_CC = as_Trans_IR_NMD_18_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_Trans_IR_NMD_18_GO_BP, 
+          as_Trans_IR_NMD_18_GO_MF, 
+          as_Trans_IR_NMD_18_GO_CC) %>% 
+  write_csv('as_Trans_IR_NMD_18_TopGO.csv')
+
+
+as_Trans_IR_NMD_18_BP_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_18_GOdata_BP,
+  as_Trans_IR_NMD_18_GO_BP$GO.ID
+)
+
+as_Trans_IR_NMD_18_BP_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_18_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+as_Trans_IR_NMD_18_MF_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_18_GOdata_MF,
+  as_Trans_IR_NMD_18_GO_MF$GO.ID
+)
+
+as_Trans_IR_NMD_18_MF_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_18_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+as_Trans_IR_NMD_18_CC_GO_genes = genesInTerm(
+  as_Trans_IR_NMD_18_GOdata_CC,
+  as_Trans_IR_NMD_18_GO_CC$GO.ID
+)
+
+as_Trans_IR_NMD_18_CC_GO_genes_sig <- lapply(
+  as_Trans_IR_NMD_18_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+
+
+
+# AS Trans 18 non NMD -----------------------------------------------------
+
+
+as_Trans_IR_nonNMD_18 = read_tsv("AS_Transgressive_18_IR_Novel_Protein_Genes.txt", 
+                              col_names = 'Gene') %>% 
+  unique()
+
+as_Trans_IR_nonNMD_18_genelist = as_Trans_IR_nonNMD_18$Gene
+
+geneID2GO = readMappings(file = "Stickleback_Gene_GO_Map.txt") 
+all_genes_universe = names(geneID2GO)
+
+all_genelist = rep(0, length(all_genes_universe))
+names(all_genelist) = all_genes_universe
+all_genelist[names(all_genelist) %in% as_Trans_IR_nonNMD_18_genelist] <- 1
+as_Trans_IR_nonNMD_18_genelist <- as.factor(all_genelist)
+
+as_Trans_IR_nonNMD_18_GOdata_BP <- new("topGOdata",
+                                    ontology = 'BP',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_18_GOdata_MF <- new("topGOdata",
+                                    ontology = 'MF',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_18_GOdata_CC <- new("topGOdata",
+                                    ontology = 'CC',              # Choose "BP", "MF", or "CC"
+                                    allGenes = as_Trans_IR_nonNMD_18_genelist,          # Named vector of genes
+                                    geneSelectionFun = topDiffGenes,
+                                    nodeSize = 5,                # Minimum number of annotated genes per GO term (e.g., >= 10)
+                                    annot = annFUN.gene2GO,       # Use custom gene-to-GO mapping
+                                    gene2GO = geneID2GO)
+
+as_Trans_IR_nonNMD_18_resultFisher_BP <- runTest(
+  as_Trans_IR_nonNMD_18_GOdata_BP,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_18_resultFisher_MF <- runTest(
+  as_Trans_IR_nonNMD_18_GOdata_MF,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_18_resultFisher_CC <- runTest(
+  as_Trans_IR_nonNMD_18_GOdata_CC,
+  algorithm = "weight01",
+  statistic = "fisher")
+
+as_Trans_IR_nonNMD_18_GO_BP <- GenTable(
+  as_Trans_IR_nonNMD_18_GOdata_BP,
+  weight01Fisher = as_Trans_IR_nonNMD_18_resultFisher_BP,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_18_resultFisher_BP)))
+
+# Molecular Function
+as_Trans_IR_nonNMD_18_GO_MF <- GenTable(
+  as_Trans_IR_nonNMD_18_GOdata_MF,
+  weight01Fisher = as_Trans_IR_nonNMD_18_resultFisher_MF,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_18_resultFisher_MF)))
+
+# Cellular Component
+as_Trans_IR_nonNMD_18_GO_CC <- GenTable(
+  as_Trans_IR_nonNMD_18_GOdata_CC,
+  weight01Fisher = as_Trans_IR_nonNMD_18_resultFisher_CC,
+  orderBy = "weight01Fisher",
+  ranksOf = "weight01Fisher",
+  topNodes = length(score(as_Trans_IR_nonNMD_18_resultFisher_CC)))
+
+
+as_Trans_IR_nonNMD_18_GO_BP = as_Trans_IR_nonNMD_18_GO_BP %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'BP')
+
+as_Trans_IR_nonNMD_18_GO_MF = as_Trans_IR_nonNMD_18_GO_MF %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'MF')
+
+as_Trans_IR_nonNMD_18_GO_CC = as_Trans_IR_nonNMD_18_GO_CC %>% 
+  as_tibble() %>% 
+  # mutate( pvalue = as.numeric(sub("^<\\s*", "", classicFisher)),
+  #         FDR = p.adjust(pvalue, method = "BH")) %>% 
+  filter(weight01Fisher <= 0.05) %>% 
+  mutate(GO_process = 'CC')
+
+bind_rows(as_Trans_IR_nonNMD_18_GO_BP, 
+          as_Trans_IR_nonNMD_18_GO_MF, 
+          as_Trans_IR_nonNMD_18_GO_CC) %>% 
+  write_csv('as_Trans_IR_nonNMD_18_TopGO.csv')
+
+
+as_Trans_IR_nonNMD_18_BP_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_18_GOdata_BP,
+  as_Trans_IR_nonNMD_18_GO_BP$GO.ID
+)
+
+as_Trans_IR_nonNMD_18_BP_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_18_BP_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
+
+
+as_Trans_IR_nonNMD_18_MF_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_18_GOdata_MF,
+  as_Trans_IR_nonNMD_18_GO_MF$GO.ID
+)
+
+as_Trans_IR_nonNMD_18_MF_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_18_MF_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
+
+
+as_Trans_IR_nonNMD_18_CC_GO_genes = genesInTerm(
+  as_Trans_IR_nonNMD_18_GOdata_CC,
+  as_Trans_IR_nonNMD_18_GO_CC$GO.ID
+)
+
+as_Trans_IR_nonNMD_18_CC_GO_genes_sig <- lapply(
+  as_Trans_IR_nonNMD_18_CC_GO_genes,
+  function(genes) dplyr::intersect(genes, as_Trans_IR_nonNMD_12$Gene))
 

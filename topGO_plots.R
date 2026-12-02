@@ -473,19 +473,12 @@ trans_12_pure_hyb_GO_BP %>% write_csv('trans_12_pure_hyb_topGO_BP.csv')
 trans_12_pure_hyb_GO_MF %>% write_csv('trans_12_pure_hyb_topGO_MF.csv')
 trans_12_pure_hyb_GO_CC %>% write_csv('trans_12_pure_hyb_topGO_CC.csv')
 
-
-trans_12_pure_hyb_GO_BP = read_csv('trans_12_pure_hyb_topGO_BP.csv') %>% 
-    mutate(Type = 'Biological Process') %>% 
-    mutate(weight01Fisher = as.character(weight01Fisher))
-trans_12_pure_hyb_GO_MF = read_csv("trans_12_pure_hyb_topGO_MF.csv") %>% 
-  mutate(Type = 'Molecular Function')
-trans_12_pure_hyb_GO_CC = read_csv("trans_12_pure_hyb_topGO_CC.csv") %>%
-  mutate(Type = 'Cellular Component') %>% 
-  mutate(weight01Fisher = as.character(weight01Fisher))
-
-trans_12_pure_hyb_topGO = bind_rows(trans_12_pure_hyb_GO_BP, 
-                                trans_12_pure_hyb_GO_MF, 
-                                trans_12_pure_hyb_GO_CC) %>% 
+trans_12_pure_hyb_GO = read_csv('TopGO_DEG_trans_12_pure_hyb_results.csv')%>% 
+  mutate(weight01Fisher = as.character(weight01Fisher)) %>% 
+  mutate(Type = case_when(
+    process == 'BP' ~ 'Biological Process', 
+    process == 'MF' ~ 'Molecular Function', 
+    process == 'CC' ~ 'Cellular Component'))%>% 
   unite(col = 'GO_Term', 
         c('GO.ID', 
           'Term'), 
@@ -499,11 +492,38 @@ trans_12_pure_hyb_topGO = bind_rows(trans_12_pure_hyb_GO_BP,
                                   "Cellular Component")))%>% 
   arrange(desc(Type), neg_log_pval) %>% 
   mutate(GO_Term = factor(GO_Term,
-                          levels = unique(GO_Term))) 
+                          levels = unique(GO_Term)))
+
+# trans_12_pure_hyb_GO_BP = read_csv('trans_12_pure_hyb_topGO_BP.csv') %>% 
+#     mutate(Type = 'Biological Process') %>% 
+#     mutate(weight01Fisher = as.character(weight01Fisher))
+# trans_12_pure_hyb_GO_MF = read_csv("trans_12_pure_hyb_topGO_MF.csv") %>% 
+#   mutate(Type = 'Molecular Function')
+# trans_12_pure_hyb_GO_CC = read_csv("trans_12_pure_hyb_topGO_CC.csv") %>%
+#   mutate(Type = 'Cellular Component') %>% 
+#   mutate(weight01Fisher = as.character(weight01Fisher))
+# 
+# trans_12_pure_hyb_topGO = bind_rows(trans_12_pure_hyb_GO_BP, 
+#                                 trans_12_pure_hyb_GO_MF, 
+#                                 trans_12_pure_hyb_GO_CC) %>% 
+#   unite(col = 'GO_Term', 
+#         c('GO.ID', 
+#           'Term'), 
+#         sep = ': ') %>%
+#   mutate(weight01Fisher = as.numeric(weight01Fisher)) %>%
+#   mutate(weight01Fisher = replace_na(weight01Fisher, 1e-6)) %>%
+#   mutate(neg_log_pval = -log10(weight01Fisher), 
+#          Type = factor(Type,
+#                        levels = c("Biological Process", 
+#                                   "Molecular Function", 
+#                                   "Cellular Component")))%>% 
+#   arrange(desc(Type), neg_log_pval) %>% 
+#   mutate(GO_Term = factor(GO_Term,
+#                           levels = unique(GO_Term))) 
+# 
 
 
-
-trans_12_pure_hyb_topGO_plot = ggplot(data = trans_12_pure_hyb_topGO, 
+trans_12_pure_hyb_topGO_plot = ggplot(data = trans_12_pure_hyb_GO, 
                                   aes(y = GO_Term, 
                                       x = neg_log_pval, 
                                       group = Type))+
@@ -753,5 +773,91 @@ ggsave('mismatch_18_topGO_plot.tiff',
        width = 20, 
        height = 10)
 
+
+
+# AS trans 12 topgo -------------------------------------------------------
+
+as_trans_12_topgo = read_csv('as_brain_trans_genes_12_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_12_topGO_plot = ggplot(data = as_trans_12_topgo, 
+                                aes(y = GO_Term, 
+                                    x = neg_log_pval, 
+                                    group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+ggsave('as_trans_12_topGO_plot.svg', 
+       plot = as_trans_12_topGO_plot, 
+       dpi = 'retina', 
+       units = 'cm', 
+       width = 20, 
+       height = 15)
+
+
+# AS trans 18 topgo -------------------------------------------------------
+
+as_trans_18_topgo = read_csv('as_brain_trans_genes_18_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_18_topGO_plot = ggplot(data = as_trans_18_topgo, 
+                                aes(y = GO_Term, 
+                                    x = neg_log_pval, 
+                                    group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+ggsave('as_trans_18_topGO_plot.svg', 
+       plot = as_trans_18_topGO_plot, 
+       dpi = 'retina', 
+       units = 'cm', 
+       width = 20, 
+       height = 15)
 
 
