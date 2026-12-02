@@ -861,3 +861,159 @@ ggsave('as_trans_18_topGO_plot.svg',
        height = 15)
 
 
+# Nonsense mediated decay -------------------------------------------------
+
+as_trans_NMD_12_topgo = read_csv('as_Trans_IR_NMD_12_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_NMD_12_topGO_plot = ggplot(data = as_trans_NMD_12_topgo, 
+                                aes(y = GO_Term, 
+                                    x = neg_log_pval, 
+                                    group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)', 
+       title = 'A) 12°C Nonsense mediated decay')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+# ggsave('as_trans_12_topGO_plot.svg', 
+#        plot = as_trans_NMD_12_topGO_plot, 
+#        dpi = 'retina', 
+#        units = 'cm', 
+#        width = 20, 
+#        height = 15)
+
+
+as_trans_NMD_18_topgo = read_csv('as_Trans_IR_NMD_18_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_NMD_18_topGO_plot = ggplot(data = as_trans_NMD_18_topgo, 
+                                    aes(y = GO_Term, 
+                                        x = neg_log_pval, 
+                                        group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)', 
+       title = 'B) 18°C Nonsense mediated decay')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+as_trans_nonNMD_12_topgo = read_csv('as_Trans_IR_nonNMD_12_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_nonNMD_12_topGO_plot = ggplot(data = as_trans_nonNMD_12_topgo, 
+                                    aes(y = GO_Term, 
+                                        x = neg_log_pval, 
+                                        group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)', 
+       title = 'C) 12°C Putative novel protein structure')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+as_trans_nonNMD_18_topgo = read_csv('as_Trans_IR_nonNMD_18_TopGO.csv')%>% 
+  unite(col = 'GO_Term', 
+        c('GO.ID', 
+          'Term'), 
+        sep = ': ') %>%
+  mutate(Type = case_when(
+    GO_process == 'BP' ~ 'Biological Process', 
+    GO_process == 'MF' ~ 'Molecular Function', 
+    GO_process == 'CC' ~ 'Cellular Component')) %>% 
+  mutate(neg_log_pval = -log10(weight01Fisher), 
+         Type = factor(Type,
+                       levels = c("Biological Process", 
+                                  "Molecular Function", 
+                                  "Cellular Component")))%>% 
+  arrange(desc(Type), neg_log_pval) %>% 
+  mutate(GO_Term = factor(GO_Term,
+                          levels = unique(GO_Term))) 
+
+
+as_trans_nonNMD_18_topGO_plot = ggplot(data = as_trans_nonNMD_18_topgo, 
+                                       aes(y = GO_Term, 
+                                           x = neg_log_pval, 
+                                           group = Type))+
+  geom_col(aes(fill = Type),
+           col = 'black')+
+  labs(x = '-Log(p-value)', 
+       title = 'D) 18°C Putative novel protein structure')+
+  scale_fill_manual(values = go_pal4)+
+  theme(axis.title.y = element_blank(), 
+        panel.grid.major.y = element_blank(), 
+        legend.position = 'none', 
+        axis.text.y = element_text(size = 8))
+
+
+
+trans_NMD_combo = (as_trans_NMD_12_topGO_plot+as_trans_NMD_18_topGO_plot)/(as_trans_nonNMD_12_topGO_plot+as_trans_nonNMD_18_topGO_plot)
+
+
+ggsave('AS_Transgressive_NMD_topGO_plot.svg',
+       plot = trans_NMD_combo,
+       dpi = 'retina',
+       units = 'cm',
+       width = 40,
+       height = 30)
