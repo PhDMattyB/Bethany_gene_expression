@@ -3947,10 +3947,10 @@ as_Trans_IR_NMD_18_GO_CC = as_Trans_IR_NMD_18_GO_CC %>%
   filter(weight01Fisher <= 0.05) %>% 
   mutate(GO_process = 'CC')
 
-bind_rows(as_Trans_IR_NMD_18_GO_BP, 
-          as_Trans_IR_NMD_18_GO_MF, 
-          as_Trans_IR_NMD_18_GO_CC) %>% 
-  write_csv('as_Trans_IR_NMD_18_TopGO.csv')
+# bind_rows(as_Trans_IR_NMD_18_GO_BP, 
+#           as_Trans_IR_NMD_18_GO_MF, 
+#           as_Trans_IR_NMD_18_GO_CC) %>% 
+#   write_csv('as_Trans_IR_NMD_18_TopGO.csv')
 
 
 as_Trans_IR_NMD_18_BP_GO_genes = genesInTerm(
@@ -3960,7 +3960,7 @@ as_Trans_IR_NMD_18_BP_GO_genes = genesInTerm(
 
 as_Trans_IR_NMD_18_BP_GO_genes_sig <- lapply(
   as_Trans_IR_NMD_18_BP_GO_genes,
-  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_18$Gene))
 
 
 as_Trans_IR_NMD_18_MF_GO_genes = genesInTerm(
@@ -3970,7 +3970,7 @@ as_Trans_IR_NMD_18_MF_GO_genes = genesInTerm(
 
 as_Trans_IR_NMD_18_MF_GO_genes_sig <- lapply(
   as_Trans_IR_NMD_18_MF_GO_genes,
-  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_18$Gene))
 
 
 as_Trans_IR_NMD_18_CC_GO_genes = genesInTerm(
@@ -3980,7 +3980,7 @@ as_Trans_IR_NMD_18_CC_GO_genes = genesInTerm(
 
 as_Trans_IR_NMD_18_CC_GO_genes_sig <- lapply(
   as_Trans_IR_NMD_18_CC_GO_genes,
-  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_12$Gene))
+  function(genes) dplyr::intersect(genes, as_Trans_IR_NMD_18$Gene))
 
 
 
